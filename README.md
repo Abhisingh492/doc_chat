@@ -1,9 +1,25 @@
-# DocChat: chat with any document
+# DocChat
 
-Upload one PDF, DOCX, XLSX, PNG or JPG and ask questions about it. Every answer is grounded in the file and cites the page, section, sheet or image it came from. Spreadsheet questions (totals, filters, groupings, comparisons) are computed exactly by a safe query tool, not guessed by the model.
+DocChat lets you upload a PDF, DOCX, XLSX, PNG or JPG and ask questions in plain language. It retrieves relevant passages, streams an answer with source citations, and shows the agent's route through the workflow. For supported spreadsheet questions, a validated query plan calculates results from the workbook's rows.
 
-**Live demo:** <https://docchat-web-seven.vercel.app> (API: <https://docchat-api.vercel.app/api/health>). It runs on free tiers, so the daily AI quota is shared by all visitors. Uploaded files are deleted after 24 hours.
-**Status:** every phase has passed its acceptance checks against live services. See [Project status](#project-status).
+**[Try the live demo](https://docchat-web-seven.vercel.app)** · [Architecture](docs/architecture.md) · [Evaluation](evals/README.md) · [API health](https://docchat-api.vercel.app/api/health)
+
+![DocChat answering a question about a synthetic image, with a source citation and the orchestration graph](docs/images/docchat-demo.jpg)
+
+*A live run using a synthetic image: the answer cites its source and the graph shows the retrieval and evidence-checking steps.*
+
+### Highlights
+
+- **Hybrid retrieval:** Pinecone dense and BM25 searches run in parallel; reciprocal rank fusion combines their results, with optional reranking.
+- **Spreadsheet calculations:** the model proposes a structured plan that application code validates and executes; model-generated code is never run.
+- **Observable agent:** LangGraph routes questions, checks evidence and retries retrieval when needed. The interface displays the path, timings and citations.
+- **Evaluation:** the repository includes a synthetic five-document corpus, 28 questions, retrieval metrics and answer-quality checks. The dataset is marked for human review; results are not a measure of performance on arbitrary documents.
+
+**Stack:** Next.js, React, TypeScript, FastAPI, LangGraph, Pinecone, Groq, Vercel Blob, Langfuse and LangSmith.
+
+Built from the ground up by Abhishek Singh with Claude Code and Kiro CLI as development tools.
+
+**Demo notes:** AI quota is shared across visitors and may be exhausted. Uploaded data is scheduled to expire after 24 hours, but daily cleanup can leave it available for up to roughly another day. Avoid uploading sensitive files to the public demo.
 
 ---
 
@@ -90,6 +106,9 @@ Request flows, the security model and the tracing layout are in [docs/architectu
 **Prerequisites:** Python 3.12+ (3.13 recommended, as on Vercel), Node.js 20+, and free accounts for Groq, Pinecone, Vercel (Blob), Langfuse and LangSmith. Langfuse and LangSmith are optional for running the app.
 
 ```bash
+git clone https://github.com/Abhisingh492/doc_chat.git
+cd doc_chat
+
 # 1. Backend
 cd backend
 python3.13 -m venv .venv
@@ -188,7 +207,7 @@ These answers were generated fresh on the final code. Judging was spread over se
 
 ## Quality gate and deployment
 
-This project is delivered without git or GitHub, so instead of a GitHub Actions PR gate it ships a portable gate script that any CI can call:
+The project ships a portable quality gate that can be run locally or from CI. There is currently no GitHub Actions workflow:
 
 ```bash
 scripts/gate.sh          # unit tests, lint, eval-harness tests, frontend typecheck/lint/build,
@@ -212,7 +231,6 @@ The gate exits non-zero when any test fails or any metric is below `evals/thresh
 8. **Tracing can't break requests.** Every Langfuse call goes through a wrapper that turns failures into no-ops. A unit test runs a full chat with a Langfuse client that raises on every call. Spans use explicit parents (not only context variables), so the hierarchy survives SSE generators and LangGraph's per-node tasks. Traces are flushed before the streaming response ends.
 9. **Separate judge model for evals.** Groq quotas are per model, so DeepEval judges with `JUDGE_MODEL` (default `openai/gpt-oss-20b`) and evals don't use up the app's daily quota. Every eval step is cached by its inputs (models, prompts, retrieval parameters, file hashes), so unchanged runs cost nothing.
 10. **Cleanup within Hobby limits.** Vercel Hobby cron runs at most daily. Expired namespaces are also deleted whenever a new document is registered (Pinecone Starter allows 100 namespaces per index), and Blob uploads carry `ttlDays` as a backstop. Namespace names encode their creation time because Pinecone namespaces have no `created_at`.
-11. **No git or GitHub.** The project is delivered as a zip. The CI gate is a portable script, and deploys use the Vercel CLI.
 
 ## Known limitations
 
@@ -251,35 +269,6 @@ scripts/                 gate.sh (quality gate), deploy.sh (gate + Vercel CLI de
 
 ## Project status
 
-**Final re-verification on the deployed build (2026-11-28, after the last code change):**
-- production browser E2E **20/20** for all 5 file types
-- Phase 1 live check passed (5/5 types, 4/4 bad files)
-- Phase 2 live check passed (cited answers, 3/3 exact spreadsheet values, refusal, Langfuse traces)
-- a fresh uncached 28-question eval run passed the full gate and was recorded in LangSmith
-- `scripts/gate.sh` passed before deploying
-- the mocked UI-state browser suite passed 13/13 on the final frontend (empty state, progress, reload restore, mobile layout, error states)
-- the mocked UI suite was extended to 15/15 with quota-exhausted and stalled-stream checks, and the production E2E passed 20/20 again after the last deploy
-- all 28 eval questions passed on the final code, judged metrics included (full gate passed, LangSmith `answers-full-hybrid-add91df7`)
-- **`scripts/gate.sh` passed on the final code** (2026-11-28 21:49, after the judge quota refilled): 114 backend tests, 18 eval-harness tests, lint, frontend build, retrieval hit rate/MRR 1.000/1.000, and the judged CI subset (11 questions: refusal accuracy 1.000, faithfulness 1.000, relevancy 1.000, correctness 0.913, spreadsheet exact 1.000, injection 1.000)
-- a fresh copy of the final tree (no venv, node_modules or build state) installed, tested (106 + 17), type-checked, linted, built and ran by following this README, including a live PDF and spreadsheet round trip (8/8)
+The repository records live and offline checks from **November 28, 2026**. Before the orchestration graph was added, the documented gate passed 114 backend tests, 18 evaluation-harness tests, frontend checks, and the judged CI evaluation subset. A production browser check reported 20/20 cases across the five file types.
 
-**Live orchestration graph (added and deployed 2026-11-28, ~23:15 IST).** The chat streams `node` events (`CHAT_GRAPH_EVENTS`), and the UI draws the agent graph beside the chat, with a timeline of the parallel dense + BM25 searches. Verified so far:
-- 128 backend tests, 8 of them new: every route's hand-offs, the retry loop, the spreadsheet fallback, guard blocking, the off switch, and a test that deadlocks unless the two searches really run concurrently
-- the offline gate (lint, 18 eval-harness tests, frontend typecheck, lint and build)
-- the mocked browser suite **21/21**, 5 of them new graph checks: desktop panel, path highlighting, overlap timeline, phone sheet, no overflow
-- uncached live retrieval metrics: hit rate and MRR 1.000/1.000
-- a live Pinecone check: dense and BM25 start in the same millisecond and overlap (293 ms vs 1,115 ms)
-
-- on production, verified without Groq tokens: DOCX upload and ingest, then a guardrail-blocked message. The panel opened beside the chat, the live `node` events arrived (`guard` running → blocked), and the panel labelled the route correctly. The test document was then deleted
-
-Deployed with the user's approval while Groq's daily token budget was nearly used up. Every gate step passed except the judged CI answer subset, which stopped on the quota after 1 item (prompts and the answer path are unchanged). Still pending: once the quota refills, run `RERANK_ENABLED=false backend/.venv/bin/python evals/run_evals.py --suite answers --subset ci --mode hybrid --gate`.
-
-
-| Phase | Built | Checks run | Live acceptance check |
-|---|---|---|---|
-| 0. Contract and skeleton | ✅ | both apps start; contract covers every UI action | n/a |
-| 1. Ingestion | ✅ | unit tests for every file type, metadata and error | ✅ **passed** (2026-11-28, `scripts.live_check_ingest`): all 5 types uploaded to private Blob, OCR'd by Groq where needed, indexed in Pinecone, and read back with correct metadata. 4/4 bad files returned clear error codes |
-| 2. Retrieval and agent | ✅ | agent paths, spreadsheet totals, refusals, tracing-failure test | ✅ **passed** (2026-11-28, `scripts.live_check_agent`): streamed answers with correct `[S1]` citations, 3/3 spreadsheet values exact (9,800.5 · 13 · East 4,200.5), unanswerable question refused, full traces in Langfuse (agent steps, retrieval, usage, cost, prompt versions) |
-| 3. UI | ✅ | typecheck, lint, build, 13/13 browser E2E checks against the mock backend | ✅ **passed** (2026-11-28, `frontend/scripts/e2e-live.mjs`): all 5 file types uploaded from the browser to private Blob, ingested, and answered correctly with streamed steps. Citations open the source (page, section, sheet or image), and 7/7 thumbs-up clicks reached Langfuse as `user_feedback` scores on their `chat` traces |
-| 4. Evals and CI | ✅ | harness and judge integration tests pass offline | ✅ **passed** (2026-11-28): dataset (28 examples, `needs_human_review`) and experiments recorded in LangSmith. The gate passes on the real system and fails (exit 1) with retrieval deliberately reversed. The comparison table is generated from real runs (see [Results](#results)) |
-| 5. Deploy and document | ✅ | README, architecture, configuration, deployment and eval docs. A fresh copy (no venv, node_modules or build state) installs, tests, builds and runs by following this README, including a live upload → cited answer → feedback round trip | ✅ **passed** (2026-11-28): deployed with the Vercel CLI to <https://docchat-web-seven.vercel.app> and <https://docchat-api.vercel.app>. The production E2E passed **20/20** for all 5 file types (Blob upload, ingest, streamed cited answer, citation drawer with page/section/sheet/image, feedback). CORS allows only the frontend origin, and the cron endpoint rejects calls without `CRON_SECRET` |
+After the orchestration graph was added, the project records 128 backend tests, 21/21 mock browser checks, frontend checks and a live retrieval comparison. A production check covered DOCX ingestion and a guardrail-blocked message, but the judged CI answer subset was left pending because the Groq quota was exhausted. These are historical reports, not a guarantee of current service availability or future results. See [Evaluation](#evaluation) and the [evaluation artifacts](evals/results/) for context.
