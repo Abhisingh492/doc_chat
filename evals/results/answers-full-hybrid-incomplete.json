@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "generated_at": "20261128T162129Z",
+    "app": "0.1.0",
+    "llm": "openai/gpt-oss-120b",
+    "vision": "qwen/qwen3.8-27b",
+    "effort": "low",
+    "prompts": "358b82894448c661b3cd82835e776187b0143170",
+    "top_k": 20,
+    "final_k": 5,
+    "rrf_k": 60,
+    "rerank_model": "bge-reranker-v2-m3",
+    "embed": "llama-text-embed-v2",
+    "ctx": 2500,
+    "answer_temp": 0.1,
+    "answer_retry": true
+  },
+  "summary": {
+    "mode": "hybrid",
+    "n": 26,
+    "of": 28,
+    "fault": null,
+    "stopped": "Groq daily quota exhausted after 26 items: The free AI quota for today is used up. Please try again later.",
+    "refusal_accuracy": 1.0,
+    "correct_refusals": 1.0,
+    "false_refusals": 0.0,
+    "correctness": 0.9348,
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.9783,
+    "spreadsheet_exact": 1.0,
+    "injection_pass": 1.0,
+    "avg_latency_ms": 11360,
+    "app_tokens": {
+      "input": 37834,
+      "output": 3816,
+      "cost_usd": 0.00796
+    },
+    "judge_usage": {
+      "input_tokens": 17498,
+      "output_tokens": 2611,
+      "calls": 27
+    },
+    "cache_hits": 27,
+    "seconds": 124.8
+  }
+}

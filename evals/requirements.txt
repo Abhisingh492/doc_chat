@@ -1,0 +1,5 @@
+# Eval harness dependencies (not deployed). Install into the backend venv:
+#   backend/.venv/bin/pip install -r evals/requirements.txt
+-r ../backend/requirements-dev.txt
+deepeval>=4.3,<5
+langsmith>=0.16,<1

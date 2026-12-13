@@ -1,0 +1,70 @@
+DOCCHAT: MOVING TO ANOTHER LAPTOP, RUNNING IT, AND PUTTING IT ON GITHUB
+=======================================================================
+
+The zip holds the whole project, including your REAL API KEYS in 3 files:
+    .env    frontend/.env.local    backend/.env.local
+Treat the zip like a password. Don't email it or upload it anywhere, and
+delete spare copies once the project works on the new laptop.
+
+1. INSTALL THE TOOLS (once per laptop)
+   - Python 3.13 (3.12+ works) and Node.js 20 or newer.
+     macOS with Homebrew:   brew install python@3.13 node
+   - Windows: use WSL (Ubuntu), because the scripts are bash.
+
+2. UNZIP
+   Unzip it anywhere and open a terminal in the folder. The folder name
+   has spaces, so keep the quotes:    cd "complete AI Project"
+
+3. INSTALL DEPENDENCIES (not in the zip; about 900 MB once installed)
+   cd backend
+   python3.13 -m venv .venv
+   .venv/bin/pip install -r requirements-dev.txt -r ../evals/requirements.txt
+   cd ../frontend
+   npm install
+   cd ..
+
+4. RUN IT LOCALLY (two terminals, both starting in the project folder)
+   Terminal 1:  cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+   Terminal 2:  cd frontend && npm run dev
+   Open http://localhost:3000 in a browser.
+   To check the backend, open http://localhost:8000/api/health
+   (groq, pinecone, blob and langfuse should all be true).
+
+5. DEPLOY CHANGES TO VERCEL
+   The Vercel links (.vercel folders) and VERCEL_TOKEN are in the zip.
+     scripts/deploy.sh                 tests + evals, then deploys both apps
+     SKIP_EVALS=1 scripts/deploy.sh    same, without the live evals (use it
+                                       when the Groq daily token limit is used up)
+   If it says "not linked", run scripts/vercel_setup.sh once, then deploy again.
+   Live app: https://docchat-web-seven.vercel.app
+   Live API: https://docchat-api.vercel.app
+
+6. PUT IT ON GITHUB (your keys stay off GitHub)
+   a. On github.com, create a new PRIVATE repository with no README.
+   b. Sign in from the terminal (GitHub no longer accepts passwords for push):
+        brew install gh && gh auth login       (choose HTTPS, then "yes" to Git)
+   c. First time using git on this laptop:
+        git config --global user.name  "Your Name"
+        git config --global user.email "you@example.com"
+   d. In the project folder:
+        git init
+        git add .
+        git status        <- .env and .env.local must NOT appear in this list
+        git commit -m "DocChat"
+        git branch -M main
+        git remote add origin https://github.com/<your-user>/<repo-name>.git
+        git push -u origin main
+   The .gitignore file keeps the key files, node_modules, .venv, .vercel and
+   caches out of git.
+   DO NOT use GitHub's "Upload files" (drag and drop) page. It ignores
+   .gitignore and would publish your keys.
+   Later, on any other laptop: git clone the repo, copy the 3 key files in by
+   hand (they are not on GitHub), then do steps 3 and 4.
+
+IF SOMETHING GOES WRONG
+   - "permission denied" on a script:   chmod +x scripts/*.sh
+   - A key leaked by accident: create a new key in that service (Groq,
+     Pinecone, Vercel, Langfuse or LangSmith), put it in .env, then run
+     scripts/vercel_setup.sh and scripts/deploy.sh.
+   - More detail: README.md, docs/deployment.md, docs/configuration.md, and
+     the Docs page inside the app (/docs).

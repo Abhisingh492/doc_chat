@@ -1,0 +1,35 @@
+[
+  {
+    "mode": "dense",
+    "k": 5,
+    "n": 19,
+    "hit_rate": 1.0,
+    "mrr": 0.9737,
+    "rerank_fallbacks": 0,
+    "fault": null,
+    "seconds": 7.5,
+    "cache_hits": 0
+  },
+  {
+    "mode": "hybrid",
+    "k": 5,
+    "n": 19,
+    "hit_rate": 1.0,
+    "mrr": 1.0,
+    "rerank_fallbacks": 0,
+    "fault": null,
+    "seconds": 7.2,
+    "cache_hits": 0
+  },
+  {
+    "mode": "hybrid_rerank",
+    "k": 5,
+    "n": 19,
+    "hit_rate": 1.0,
+    "mrr": 0.9737,
+    "rerank_fallbacks": 0,
+    "fault": null,
+    "seconds": 16.4,
+    "cache_hits": 0
+  }
+]

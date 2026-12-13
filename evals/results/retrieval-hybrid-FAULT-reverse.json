@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "generated_at": "20261128T073319Z",
+    "app": "0.1.0",
+    "llm": "openai/gpt-oss-120b",
+    "vision": "qwen/qwen3.8-27b",
+    "effort": "low",
+    "prompts": "358b82894448c661b3cd82835e776187b0143170",
+    "top_k": 20,
+    "final_k": 5,
+    "rrf_k": 60,
+    "rerank_model": "bge-reranker-v2-m3",
+    "embed": "llama-text-embed-v2",
+    "ctx": 2500
+  },
+  "summary": {
+    "mode": "hybrid",
+    "k": 5,
+    "n": 19,
+    "hit_rate": 0.2632,
+    "mrr": 0.1228,
+    "rerank_fallbacks": 0,
+    "fault": "reverse",
+    "seconds": 7.6,
+    "cache_hits": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "orders": 48,
+  "total_revenue": 92785.0,
+  "total_units": 409,
+  "revenue_by_region": {
+    "Central": 22935.0,
+    "East": 33270.0,
+    "West": 36580.0
+  },
+  "units_by_region": {
+    "Central": 151,
+    "East": 148,
+    "West": 110
+  },
+  "revenue_by_product": {
+    "Battery": 46720.0,
+    "Inverter": 23250.0,
+    "Mounting Kit": 9315.0,
+    "Solar Panel": 13500.0
+  },
+  "top_product": "Battery",
+  "top_product_revenue": 46720.0,
+  "battery_avg_units_per_order": 5.6154,
+  "battery_orders": 13,
+  "march_orders": 4,
+  "targets": {
+    "West": 60000,
+    "Central": 40000,
+    "East": 30000
+  }
+}

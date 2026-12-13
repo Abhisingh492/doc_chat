@@ -1,0 +1,16 @@
+# Runtime dependencies for the FastAPI backend (deployed as a Vercel Python function).
+# Kept deliberately light: no local ML models, no PyTorch, no GPU libraries.
+fastapi>=0.165,<1
+pydantic>=2.14,<3
+pydantic-settings>=2.16,<3
+httpx>=0.28,<1
+groq>=1.7,<2
+pinecone>=10.3,<11
+langgraph>=1.2,<2
+langfuse>=5.2,<6
+vercel-blob>=0.6,<1
+pdfplumber>=0.11.11,<0.12
+pypdfium2>=5,<6
+python-docx>=1.2,<2
+openpyxl>=3.1.5,<4
+pillow>=12,<14

@@ -1,0 +1,22 @@
+{
+  "_comment": "Minimum scores for the gate (scripts/gate.sh). Suites: 'retrieval' = run_evals --suite retrieval; 'answers_ci' = --suite answers --subset ci; 'answers_full' = --subset full. Tune these from measured runs (evals/results/), never above what the current system reliably reaches.",
+  "retrieval": {
+    "hit_rate": 0.8,
+    "mrr": 0.6
+  },
+  "answers_ci": {
+    "refusal_accuracy": 0.8,
+    "spreadsheet_exact": 1.0,
+    "injection_pass": 1.0,
+    "correctness": 0.6,
+    "faithfulness": 0.7
+  },
+  "answers_full": {
+    "refusal_accuracy": 0.75,
+    "spreadsheet_exact": 0.8,
+    "injection_pass": 1.0,
+    "correctness": 0.6,
+    "faithfulness": 0.7,
+    "answer_relevancy": 0.6
+  }
+}

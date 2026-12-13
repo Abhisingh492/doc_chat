@@ -1,0 +1,11 @@
+.venv
+.env
+.env.*
+tests
+scripts
+.pytest_cache
+.ruff_cache
+__pycache__
+requirements-dev.txt
+pytest.ini
+ruff.toml

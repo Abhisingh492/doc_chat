@@ -1,0 +1,31 @@
+# Secrets: never commit these. Copy the .env.example files instead.
+.env
+.env*.local
+!.env.example
+
+# Dependencies (reinstall with npm install / pip install -r requirements.txt)
+node_modules/
+.venv/
+
+# Build output
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel project link (recreate with scripts/vercel_setup.sh)
+.vercel/
+
+# Python and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.deepeval/
+
+# Eval caches and raw run dumps
+evals/.cache/
+evals/results/raw/
+
+# OS files
+.DS_Store
