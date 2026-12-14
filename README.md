@@ -207,7 +207,7 @@ These answers were generated fresh on the final code. Judging was spread over se
 
 ## Quality gate and deployment
 
-The project ships a portable quality gate that can be run locally or from CI. There is currently no GitHub Actions workflow:
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs backend tests, offline evaluation harness tests, and frontend lint and type checks on pushes to `main` and pull requests targeting it. These checks use no service credentials. The local quality gate also covers the frontend build and can run live evaluations:
 
 ```bash
 scripts/gate.sh          # unit tests, lint, eval-harness tests, frontend typecheck/lint/build,
