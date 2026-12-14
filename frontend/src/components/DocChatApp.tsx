@@ -385,7 +385,7 @@ export function DocChatApp() {
 
           {phase === "idle" ? (
             <span className="ml-auto hidden items-center gap-1.5 text-xs text-muted sm:flex">
-              <LockIcon width={13} height={13} className="text-ok" /> Private · deleted in 24 hours
+              <LockIcon width={13} height={13} className="text-ok" /> Private · session expires in 24 hours
             </span>
           ) : (
             <button type="button" onClick={newDocument} className={`${phase === "chat" && doc ? "" : "ml-auto "}flex shrink-0 items-center gap-1.5 rounded-xl border border-transparent px-2.5 py-2 text-sm font-medium text-muted hover:border-border hover:bg-surface-2 hover:text-foreground sm:px-3`}>

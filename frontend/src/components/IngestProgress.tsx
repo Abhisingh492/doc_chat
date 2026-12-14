@@ -119,7 +119,7 @@ export function IngestProgress({ filename, progress, warnings, error, onRetry, o
             </div>
           </div>
         </div>
-        <p className="mt-4 text-center text-xs text-muted">Your file stays private and is deleted automatically after 24 hours.</p>
+        <p className="mt-4 text-center text-xs text-muted">Your session expires after 24 hours. Your file stays private until daily cleanup removes it.</p>
       </div>
     </section>
   );

@@ -122,7 +122,7 @@ export function UploadPanel({ onFile, error, disabled }: Props) {
 
         <div className="landing-privacy reveal-up mx-auto mt-5 flex max-w-3xl items-center justify-center gap-2 text-center text-xs leading-5 text-muted" style={{ animationDelay: "520ms" }}>
           <LockIcon width={14} height={14} className="shrink-0 text-ok" />
-          <span>Private by design. Files are automatically deleted after 24 hours, and instructions inside files are ignored.</span>
+          <span>Sessions expire after 24 hours. Files are stored privately and may remain until daily cleanup runs.</span>
         </div>
       </div>
     </section>
